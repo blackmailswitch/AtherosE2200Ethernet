@@ -27,6 +27,7 @@ jobs:
             -alltargets \
             -configuration ${{ matrix.configuration }} \
             SYMROOT=$(PWD)/build \
+            HEADER_SEARCH_PATHS='$(inherited) $(SDKROOT)/System/Library/Frameworks/Kernel.framework/Headers $(SDKROOT)/System/Library/Frameworks/Kernel.framework/PrivateHeaders' \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
