@@ -1,0 +1,43 @@
+name: Build AtherosE2200Ethernet
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Kext (${{ matrix.configuration }})
+    runs-on: macos-latest
+    
+    strategy:
+      matrix:
+        configuration: [Release, Debug]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Kext with xcodebuild
+        run: |
+          xcodebuild \
+            -project AtherosE2200Ethernet.xcodeproj \
+            -alltargets \
+            -configuration ${{ matrix.configuration }} \
+            SYMROOT=$(PWD)/build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Kext
+        run: |
+          cd build/${{ matrix.configuration }}
+          zip -r ../../AtherosE2200Ethernet-${{ matrix.configuration }}.zip *.kext
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtherosE2200Ethernet-${{ matrix.configuration }}
+          path: AtherosE2200Ethernet-${{ matrix.configuration }}.zip
