@@ -20,14 +20,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout MacKernelSDK
+        uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+
       - name: Build Kext with xcodebuild
         run: |
           xcodebuild \
             -project AtherosE2200Ethernet.xcodeproj \
             -alltargets \
             -configuration ${{ matrix.configuration }} \
+            SDKROOT=$(PWD)/MacKernelSDK/MacOSX10.15.sdk \
             SYMROOT=$(PWD)/build \
-            HEADER_SEARCH_PATHS='$(inherited) $(SDKROOT)/System/Library/Frameworks/Kernel.framework/Headers $(SDKROOT)/System/Library/Frameworks/Kernel.framework/PrivateHeaders' \
+            RUN_CLANG_STATIC_ANALYZER=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
