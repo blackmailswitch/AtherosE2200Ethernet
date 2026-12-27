@@ -30,6 +30,15 @@ jobs:
           test -f MacKernelSDK/Headers/libkern/libkern.h
           test -f MacKernelSDK/Library/x86_64/libkmod.a
 
+      - name: Prepare libkmod
+        run: |
+          mkdir -p "build/${{ matrix.configuration }}"
+
+          cp MacKernelSDK/Library/x86_64/libkmod.a \
+             "build/${{ matrix.configuration }}/libkmod.a"
+
+          ls -lh "build/${{ matrix.configuration }}/libkmod.a"
+
       - name: Show Xcode and SDK
         run: |
           xcodebuild -version
