@@ -1,3 +1,4 @@
+
 name: Build AtherosE2200Ethernet
 
 on:
@@ -11,7 +12,7 @@ jobs:
   build:
     name: Build Kext (${{ matrix.configuration }})
     runs-on: macos-latest
-    
+
     strategy:
       matrix:
         configuration: [Release, Debug]
@@ -20,22 +21,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Clone MacKernelSDK
-        run: git clone --depth 1 https://github.com
+      - name: Show Xcode and SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -list -project AtherosE2200Ethernet.xcodeproj
 
       - name: Build Kext with xcodebuild
         run: |
-          SDK_PATH=$(ls -d $(PWD)/MacKernelSDK/MacOSX*.sdk | head -n 1)
-          echo "Using SDK: $SDK_PATH"
           xcodebuild \
             -project AtherosE2200Ethernet.xcodeproj \
             -alltargets \
             -configuration ${{ matrix.configuration }} \
+            -sdk macosx \
             ARCHS=x86_64 \
             VALID_ARCHS=x86_64 \
             ONLY_ACTIVE_ARCH=NO \
-            SDKROOT="$SDK_PATH" \
-            SYMROOT=$(PWD)/build \
+            SYMROOT="$PWD/build" \
             RUN_CLANG_STATIC_ANALYZER=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
@@ -43,8 +45,8 @@ jobs:
 
       - name: Package Kext
         run: |
-          cd build/${{ matrix.configuration }}
-          zip -r ../../AtherosE2200Ethernet-${{ matrix.configuration }}.zip *.kext
+          cd "build/${{ matrix.configuration }}"
+          zip -r "../../AtherosE2200Ethernet-${{ matrix.configuration }}.zip" *.kext
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
