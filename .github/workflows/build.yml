@@ -21,11 +21,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Clone MacKernelSDK
+        run: |
+          git clone --depth 1 \
+            https://github.com/acidanthera/MacKernelSDK.git \
+            MacKernelSDK
+
+          test -f MacKernelSDK/Headers/libkern/libkern.h
+          test -f MacKernelSDK/Library/x86_64/libkmod.a
+
       - name: Show Xcode and SDK
         run: |
           xcodebuild -version
           xcodebuild -showsdks
-          xcodebuild -list -project AtherosE2200Ethernet.xcodeproj
 
       - name: Build Kext with xcodebuild
         run: |
